@@ -2,9 +2,9 @@
 """0.4 自检实测：CUDA → MPS 迁移差异与本机踩坑的可复现验证。
 
 覆盖 device API、CPU↔MPS 前向对齐、AMP 接口、低精度算子、算子回退行为
-与开销、torch.compile、反向传播崩溃边界、DataLoader 参数对比；崩溃项与
-依赖 PYTORCH_ENABLE_MPS_FALLBACK 的探针放入子进程执行，主进程只收集
-退出码与结果，避免 Objective-C 层异常把整个脚本带崩。
+与开销、torch.compile、batch 反向回归检查、DataLoader 参数对比；反向
+检查项与依赖 PYTORCH_ENABLE_MPS_FALLBACK 的探针放入子进程执行，主进程
+只收集退出码与结果，避免个别用例的底层异常把整个脚本带崩。
 """
 
 import multiprocessing as mp
@@ -23,7 +23,7 @@ LOAD_DIM = 256        # DataLoader 基准的单样本特征维度
 LOAD_BATCH = 64       # DataLoader 基准的 batch 大小
 LOAD_EPOCHS = 3       # DataLoader 基准每轮遍历的 epoch 数
 
-CRASH_CASES = (
+BACKWARD_CASES = (
     ("逐元素反向 (x*x).sum().backward()", "elementwise"),
     ("add 反向", "add"),
     ("单行 GEMV 反向 1×8 @ 8×4", "gemv"),
@@ -181,8 +181,8 @@ def check_torch_compile() -> None:
         print(f"[compile] 编译失败: {type(e).__name__}: {str(e).replace(chr(10), ' ')[:80]}")
 
 
-def _crash_case(case_id: str) -> None:
-    """子进程中执行单个崩溃边界用例；正常返回即代表该项在 MPS 上不崩。"""
+def _backward_case(case_id: str) -> None:
+    """子进程中执行单个 batch 反向用例；正常返回即代表该项在 MPS 上可用。"""
     if case_id == "elementwise":
         x = torch.randn(4, device="mps", requires_grad=True)
         (x * x).sum().backward()
@@ -201,12 +201,12 @@ def _crash_case(case_id: str) -> None:
 
 
 def check_backward_boundary() -> None:
-    """复现反向传播崩溃边界：每个用例独立子进程，主进程只收集退出码。"""
-    for label, case_id in CRASH_CASES:
-        p = mp.Process(target=_crash_case, args=(case_id,))
+    """回归检查 batch 反向在 MPS 上正常：每个用例独立子进程，主进程只收集退出码。"""
+    for label, case_id in BACKWARD_CASES:
+        p = mp.Process(target=_backward_case, args=(case_id,))
         p.start()
         p.join()
-        status = "正常" if p.exitcode == 0 else f"崩溃（退出码 {p.exitcode}，SIGABRT=134）"
+        status = "正常" if p.exitcode == 0 else f"异常退出（退出码 {p.exitcode}）"
         print(f"[backward] {label}: {status}")
 
 
