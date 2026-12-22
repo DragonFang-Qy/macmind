@@ -67,7 +67,7 @@ uv run python script/phase0/0.4_mps_migration_check.py
 | 阶段 | 动手目标 | 主力项目 | 本机可行性 | 状态 |
 |---|---|---|---|---|
 | 0 | 环境 + MPS 后端验证 | — | 纯本地，半天 | 已完成（2026-12-17） |
-| 1 | 读懂并手写 GPT 核心 | minGPT | 阅读 + CPU/MPS 玩具配置 | 未开始 |
+| 1 | 读懂并手写 GPT 核心 | minGPT | 阅读 + CPU/MPS 玩具配置 | 已打卡（2026-12-22；1.3、1.4 未过关） |
 | 2 | 第一次从零预训练（TinyStories 级） | clean-llm / llm-from-scratch | MPS 原生可跑 | 未开始 |
 | 3 | 中文全链路（MiniMind 64M） | MiniMind | 本地慢跑，嫌慢才短租 | 未开始 |
 | 4 | 进阶 + 推理部署（可选） | MiniMind 系 + llama.cpp | 视情况 | 未开始 |
@@ -81,9 +81,11 @@ uv run python script/phase0/0.4_mps_migration_check.py
 - [实测记录表](docs/003_实测记录表.md)：V1–V6 待验证项的实测数据与结论。
 - [执行路线图](docs/004_执行路线图.md)：逐步执行清单、决策分支、git 回退节点与进度速览。
 - [阶段 0：环境 + MPS 详情](docs/phases/phase0_环境与MPS.md)：环境搭建、MPS 验证与迁移自检的完整记录。
+- [阶段 1：原理（minGPT）详情](docs/phases/phase1_原理_minGPT.md)：minGPT 玩具配置、逐行精读、手写复刻与自检作答的完整记录。
 
 ## 当前进度
 
 - **阶段 0 已完成**：环境搭建、MPS 可用性验证、矩阵乘基准与 CUDA → MPS 迁移自检均通过，产出三个验证脚本与自检答案，实测数据已回填 `docs/003_实测记录表.md`。
-- **下一步**：阶段 1（minGPT 原理）——clone 后 CPU 跑玩具配置，逐行精读并手写复刻最小 GPT block。
+- **阶段 1 已打卡**：minGPT CPU 玩具配置跑通、310 行逐行精读完成、最小 GPT block 手写复刻已做、自检三题已作答（1.3、1.4 未过关）；详情见 [阶段 1：原理（minGPT）](docs/phases/phase1_原理_minGPT.md)。
+- **下一步**：阶段 2（第一次从零预训练，TinyStories 级）——拉 clean-llm，从 tokenizer 到预训练跑通英文小故事。
 - **里程碑**：M1（模型输出通顺英文小故事）未完成 / M2（本地可对话的中文小模型）未完成。
